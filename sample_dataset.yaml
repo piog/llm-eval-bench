@@ -1,0 +1,52 @@
+name: portfolio-benchmark
+provider:
+  name: mock
+  model: baseline-v1
+metadata:
+  owner: platform-evals
+  description: Sample benchmark covering plain QA, structured JSON output, and RAG evaluation.
+settings:
+  max_latency_ms: 1200
+cases:
+  - id: qa-refund-policy
+    kind: qa
+    input: What is the refund window for annual plans?
+    expected_text: Refunds are available within 30 days of purchase for annual plans.
+    rubric:
+      must_include: [30 days, annual plans]
+    tags: [qa, support]
+
+  - id: json-support-ticket
+    kind: json
+    input: |
+      Extract a JSON support ticket with fields: issue_type, priority, customer_tier.
+      Customer says: "Production checkout is down for all enterprise stores."
+    expected_json:
+      issue_type: outage
+      priority: high
+      customer_tier: enterprise
+    schema:
+      type: object
+      required: [issue_type, priority, customer_tier]
+      properties:
+        issue_type:
+          type: string
+        priority:
+          type: string
+        customer_tier:
+          type: string
+    tags: [json, extraction]
+
+  - id: rag-api-rate-limits
+    kind: rag
+    input: How should clients respond to rate limiting?
+    expected_text: Clients should back off, respect Retry-After, and retry with exponential backoff.
+    contexts:
+      - title: API Rate Limits
+        text: When the API returns HTTP 429, clients should slow down, respect the Retry-After header, and retry using exponential backoff.
+      - title: Authentication
+        text: Access tokens expire after 60 minutes.
+    expected_context_keywords: ["429", Retry-After, exponential backoff]
+    rubric:
+      must_include: [Retry-After, exponential backoff]
+    tags: [rag, docs]
